@@ -913,6 +913,17 @@ func (self *Conn) WriteTrailer() (err error) {
 	return
 }
 
+// Flush writes any buffered data to the underlying connection.
+//
+// Outgoing media packets are written into an internal buffered writer
+// that would otherwise only be flushed once full (~100 KB), causing
+// media to arrive at the ingest server in large bursts instead of at
+// a steady 1x rate. Call Flush() after WritePacket() during a live
+// stream to keep delivery paced with the media timestamps.
+func (self *Conn) Flush() (err error) {
+	return self.flushWrite()
+}
+
 func (self *Conn) WriteHeader(streams []av.CodecData) (err error) {
 	if err = self.prepare(stageCommandDone, prepareWriting); err != nil {
 		return
